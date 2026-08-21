@@ -4,122 +4,256 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ProfitPulse</title>
+
 <style>
-body{margin:0;background:#070b14;color:white;font-family:Arial;display:flex;justify-content:center;align-items:center;min-height:100vh}
-.box{width:90%;max-width:380px;background:#111827;padding:25px;border-radius:15px}
-h1{text-align:center;color:#35e58b}
-input,button{width:100%;padding:13px;margin:7px 0;box-sizing:border-box;border-radius:8px}
-input{background:#070b14;color:white;border:1px solid #29364c}
-button{background:#35e58b;border:0;font-weight:bold}
-.link{text-align:center;color:#35e58b;margin-top:15px}
-.hide{display:none}
+body{
+  margin:0;
+  background:#070b14;
+  color:white;
+  font-family:Arial;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh
+}
+.box{
+  width:90%;
+  max-width:380px;
+  background:#111827;
+  padding:25px;
+  border-radius:15px
+}
+h1{
+  text-align:center;
+  color:#35e58b
+}
+input,button{
+  width:100%;
+  padding:13px;
+  margin:7px 0;
+  box-sizing:border-box;
+  border-radius:8px
+}
+input{
+  background:#070b14;
+  color:white;
+  border:1px solid #29364c
+}
+button{
+  background:#35e58b;
+  border:0;
+  font-weight:bold
+}
+.link{
+  text-align:center;
+  color:#35e58b;
+  margin-top:15px
+}
+.hide{
+  display:none
+}
 </style>
 </head>
+
 <body>
 
 <div class="box">
-<!-- Website starts here -->
+
 <div id="login">
 <h1>ProfitPulse</h1>
 <h3>Login</h3>
+
 <input id="email" type="email" placeholder="Email">
 <input id="password" type="password" placeholder="Password">
+
 <button onclick="login()">Login</button>
-<div class="link" onclick="showRegister()">Create Account</div>
+
+<div class="link" onclick="showRegister()">
+Create Account
+</div>
+
 <p id="error"></p>
 </div>
+
 
 <div id="register" class="hide">
 <h1>ProfitPulse</h1>
 <h3>Create Account</h3>
+
 <input id="regEmail" type="email" placeholder="Email">
 <input id="regPassword" type="password" placeholder="Password">
+
 <button onclick="register()">Create Account</button>
-<div class="link" onclick="showLogin()">Back to Login</div>
+
+<div class="link" onclick="showLogin()">
+Back to Login
+</div>
+
 <p id="regError"></p>
 </div>
 
+
 <div id="dashboard" class="hide">
 <h1>ProfitPulse</h1>
+
 <h3 id="welcome"></h3>
+
 <p>Login successful.</p>
+
+<p>
+Account created successfully.
+</p>
+
 <button onclick="logout()">Logout</button>
 </div>
 
 </div>
 
+
 <script type="module">
 
-import {initializeApp}
+import { initializeApp }
 from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
 
 import {
-getAuth,
-createUserWithEmailAndPassword,
-signInWithEmailAndPassword,
-signOut,
-onAuthStateChanged
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged
 }
 from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
 
-const firebaseConfig={
-apiKey:"AIzaSyBYF6k5Q1q8ubjBjCuVO_WfnmiNUPqjyyw",
-authDomain:"profitpulse-35fad.firebaseapp.com",
-databaseURL:"https://profitpulse-35fad-default-rtdb.firebaseio.com",
-projectId:"profitpulse-35fad",
-storageBucket:"profitpulse-35fad.firebasestorage.app",
-messagingSenderId:"188704253596",
-appId:"1:188704253596:web:5319726fe0d6703aafef59"
-};
-
-const app=initializeApp(firebaseConfig);
-const auth=getAuth(app);
-
-window.showRegister=()=>{
-document.getElementById("login").classList.add("hide");
-document.getElementById("register").classList.remove("hide");
-};
-
-window.showLogin=()=>{
-document.getElementById("register").classList.add("hide");
-document.getElementById("login").classList.remove("hide");
-};
-
-window.register=async()=>{
-try{
-await createUserWithEmailAndPassword(
-auth,
-document.getElementById("regEmail").value,
-document.getElementById("regPassword").value
-);
-}catch(e){
-document.getElementById("regError").innerText=e.message;
+import {
+  getDatabase,
+  ref,
+  set
 }
+from "https://www.gstatic.com/firebasejs/12.1.0/firebase-database.js";
+
+
+const firebaseConfig = {
+  apiKey:"AIzaSyBYF6k5Q1q8ubjBjCuVO_WfnmiNUPqjyyw",
+  authDomain:"profitpulse-35fad.firebaseapp.com",
+  databaseURL:"https://profitpulse-35fad-default-rtdb.firebaseio.com",
+  projectId:"profitpulse-35fad",
+  storageBucket:"profitpulse-35fad.firebasestorage.app",
+  messagingSenderId:"188704253596",
+  appId:"1:188704253596:web:5319726fe0d6703aafef59"
 };
 
-window.login=async()=>{
-try{
-await signInWithEmailAndPassword(
-auth,
-document.getElementById("email").value,
-document.getElementById("password").value
-);
-}catch(e){
-document.getElementById("error").innerText="Login failed";
-}
+
+const app = initializeApp(firebaseConfig);
+
+const auth = getAuth(app);
+
+const db = getDatabase(app);
+
+
+window.showRegister = () => {
+
+  document.getElementById("login")
+  .classList.add("hide");
+
+  document.getElementById("register")
+  .classList.remove("hide");
+
 };
 
-window.logout=()=>signOut(auth);
 
-onAuthStateChanged(auth,user=>{
-if(user){
-document.getElementById("login").classList.add("hide");
-document.getElementById("register").classList.add("hide");
-document.getElementById("dashboard").classList.remove("hide");
-document.getElementById("welcome").innerText="Welcome "+user.email;
-}
+window.showLogin = () => {
+
+  document.getElementById("register")
+  .classList.add("hide");
+
+  document.getElementById("login")
+  .classList.remove("hide");
+
+};
+
+
+window.register = async () => {
+
+  const email =
+    document.getElementById("regEmail").value;
+
+  const password =
+    document.getElementById("regPassword").value;
+
+  try {
+
+    const result =
+      await createUserWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+
+    const user = result.user;
+
+    await set(
+      ref(db, "users/" + user.uid),
+      {
+        email: user.email,
+        balance: 0,
+        createdAt: Date.now()
+      }
+    );
+
+  } catch(e) {
+
+    document.getElementById("regError")
+      .innerText = e.message;
+
+  }
+
+};
+
+
+window.login = async () => {
+
+  try {
+
+    await signInWithEmailAndPassword(
+      auth,
+      document.getElementById("email").value,
+      document.getElementById("password").value
+    );
+
+  } catch(e) {
+
+    document.getElementById("error")
+      .innerText = e.message;
+
+  }
+
+};
+
+
+window.logout = () => signOut(auth);
+
+
+onAuthStateChanged(auth, user => {
+
+  if(user) {
+
+    document.getElementById("login")
+      .classList.add("hide");
+
+    document.getElementById("register")
+      .classList.add("hide");
+
+    document.getElementById("dashboard")
+      .classList.remove("hide");
+
+    document.getElementById("welcome")
+      .innerText = "Welcome " + user.email;
+
+  }
+
 });
 
 </script>
+
 </body>
 </html>
