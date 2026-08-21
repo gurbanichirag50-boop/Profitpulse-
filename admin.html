@@ -103,6 +103,13 @@ onAuthStateChanged
 }
 from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
 
+import {
+getDatabase,
+ref,
+onValue
+}
+from "https://www.gstatic.com/firebasejs/12.1.0/firebase-database.js";
+
 
 const firebaseConfig={
 apiKey:"AIzaSyBYF6k5Q1q8ubjBjCuVO_WfnmiNUPqjyyw",
@@ -116,7 +123,7 @@ appId:"1:188704253596:web:5319726fe0d6703aafef59"
 
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
-
+const db=getDatabase(app);
 const ADMIN_EMAIL="gurbanichirag50@gmail.com";
 
 
@@ -184,7 +191,18 @@ document.getElementById("panel")
 }
 
 });
+onValue(ref(db, "users"), (snapshot) => {
+  const users = snapshot.val();
 
+  let count = 0;
+
+  if (users) {
+    count = Object.keys(users).length;
+  }
+
+  document.getElementById("userCount").innerText =
+    "Total Users: " + count;
+});
 </script>
 
 </body>
