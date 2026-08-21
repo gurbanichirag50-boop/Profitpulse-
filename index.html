@@ -219,6 +219,8 @@ window.login = async () => {
       document.getElementById("email").value,
       document.getElementById("password").value
     );
+    const uid = auth.currentUser.uid;
+    console.log("User UID:", uid);
 const uid = auth.currentUser.uid;
     console.log("User UID:", uid);
   } catch(e) {
