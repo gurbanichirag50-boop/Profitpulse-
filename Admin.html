@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ProfitPulse Admin</title>
+
+<style>
+body{
+margin:0;
+background:#070b14;
+color:white;
+font-family:Arial;
+}
+.container{
+max-width:800px;
+margin:auto;
+padding:20px;
+}
+.card{
+background:#111827;
+padding:20px;
+border-radius:15px;
+margin-top:20px;
+}
+h1,h2{
+color:#35e58b;
+}
+input,button{
+width:100%;
+padding:13px;
+margin:7px 0;
+box-sizing:border-box;
+border-radius:8px;
+}
+input{
+background:#070b14;
+color:white;
+border:1px solid #29364c;
+}
+button{
+background:#35e58b;
+border:0;
+font-weight:bold;
+}
+.logout{
+background:#ef4444;
+color:white;
+}
+.user{
+padding:12px;
+border-bottom:1px solid #29364c;
+}
+.hide{
+display:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div id="loginBox" class="card">
+
+<h1>ProfitPulse Admin</h1>
+
+<input id="email"
+type="email"
+placeholder="Admin Email">
+
+<input id="password"
+type="password"
+placeholder="Password">
+
+<button onclick="login()">Admin Login</button>
+
+<p id="error"></p>
+
+</div>
+
+
+<div id="adminPanel" class="hide">
+
+<div class="card">
+
+<h1>Admin Dashboard</h1>
+
+<p id="adminName"></p>
+
+<button class="logout"
+onclick="logout()">Logout</button>
+
+</div>
+
+
+<div class="card">
+
+<h2>Users</h2>
+
+<div id="users">
+Loading users...
+</div>
+
+</div>
+
+
+<div class="card">
+
+<h2>Balance Management</h2>
+
+<input id="uid"
+placeholder="User UID">
+
+<input id="balance"
+type="number"
+placeholder="New Balance">
+
+<button onclick="updateBalance()">
+Update Balance
+</button>
+
+<p id="message"></p>
+
+</div>
+
+</div>
+
+</div>
+
+
+<script type="module">
+
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+
+import {
+getAuth,
+signInWithEmailAndPassword,
+signOut,
+onAuthStateChanged
+}
+from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
+
+import {
+getDatabase,
+ref,
+onValue,
+update
+}
+from "https://www.gstatic.com/firebasejs/12.1.0/firebase-database.js";
+
+
+const firebaseConfig={
+
+apiKey:"AIzaSyBYF6k5Q1q8ubjBjCuVO_WfnmiNUPqjyyw",
+
+authDomain:"profitpulse-35fad.firebaseapp.com",
+
+databaseURL:"https://profitpulse-35fad-default-rtdb.firebaseio.com",
+
+projectId:"profitpulse-35fad",
+
+storageBucket:"profitpulse-35fad.firebasestorage.app",
+
+messagingSenderId:"188704253596",
+
+appId:"1:188704253596:web:5319726fe0d6703aafef59"
+
+};
+
+
+const app=initializeApp(firebaseConfig);
+
+const auth=getAuth(app);
+
+const db=getDatabase(app);
+
+
+/* अपने Firebase Admin email को यहाँ रखें */
+
+const ADMIN_EMAIL="gurbanichirag50@gmail.com";
+
+
+window.login=async()=>{
+
+try{
+
+await signInWithEmailAndPassword(
+
+auth,
+
+document.getElementById("email").value,
+
+document.getElementById("password").value
+
+);
+
+}catch(e){
+
+document.getElementById("error").innerText=
+"Admin login failed";
+
+}
+
+};
+
+
+window.logout=()=>signOut(auth);
+
+
+onAuthStateChanged(auth,user=>{
+
+if(user && user.email===ADMIN_EMAIL){
+
+document.getElementById("loginBox")
+.classList.add("hide");
+
+document.getElementById("adminPanel")
+.classList.remove("hide");
+
+document.getElementById("adminName")
+.innerText="Admin: "+user.email;
+
+
+/* Users load */
+
+onValue(ref(db,"users"),snapshot=>{
+
+const data=snapshot.val() || {};
+
+let html="";
+
+Object.entries(data).forEach(([uid,user])=>{
+
+html+=`
+
+<div class="user">
+
+<b>${user.name || "User"}</b><br>
+
+Email: ${user.email || ""}<br>
+
+UID: ${uid}<br>
+
+Balance: ₹${user.balance || 0}
+
+</div>
+
+`;
+
+});
+
+document.getElementById("users").innerHTML=
+html || "No users found";
+
+});
+
+}else{
+
+document.getElementById("loginBox")
+.classList.remove("hide");
+
+document.getElementById("adminPanel")
+.classList.add("hide");
+
+}
+
+});
+
+
+window.updateBalance=async()=>{
+
+const uid=document.getElementById("uid").value.trim();
+
+const balance=Number(
+document.getElementById("balance").value
+);
+
+if(!uid){
+
+document.getElementById("message")
+.innerText="User UID डालें";
+
+return;
+
+}
+
+try{
+
+await update(
+
+ref(db,"users/"+uid),
+
+{
+balance:balance
+}
+
+);
+
+document.getElementById("message")
+.innerText="Balance updated successfully";
+
+}catch(e){
+
+document.getElementById("message")
+.innerText="Update failed";
+
+}
+
+};
+
+</script>
+
+</body>
+</html>
